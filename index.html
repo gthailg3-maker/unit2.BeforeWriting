@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScreenTime Essay Builder – Unit 2 Writing</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0F4C3A',    /* Xanh đậm */
+                        secondary: '#F2B705',  /* Vàng đậm */
+                        accent: '#C2185B',     /* Hồng đậm */
+                        bgMain: '#FFF8EC',     /* Nền sáng */
+                        textMain: '#1F2933',   /* Chữ chính */
+                        white: '#FFFFFF',      /* Card trắng */
+                    },
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        heading: ['Quicksand', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body { background-color: #FFF8EC; color: #1F2933; overflow-x: hidden; }
+        .card-shadow { box-shadow: 0 10px 25px -5px rgba(15, 76, 58, 0.1), 0 8px 10px -6px rgba(15, 76, 58, 0.1); }
+        .btn-press:active { transform: scale(0.96); }
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Custom Scrollbar for Textarea */
+        textarea::-webkit-scrollbar { width: 8px; }
+        textarea::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        textarea::-webkit-scrollbar-thumb { background: #0F4C3A; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // --- DATA ---
+        const topicsData = [
+            {
+                id: 1,
+                title: "Vocabulary",
+                icon: "fa-book",
+                desc: "Từ vựng về screen time, học tập, sức khỏe",
+                level: "Nhận biết",
+                theory: [
+                    { word: "screen time", meaning: "thời gian sử dụng màn hình", usage: "Chủ đề chính của bài" },
+                    { word: "teenager", meaning: "thanh thiếu niên", usage: "Đối tượng được bàn luận" },
+                    { word: "digital device", meaning: "thiết bị điện tử", usage: "smartphone, tablet, computer" },
+                    { word: "social media", meaning: "mạng xã hội", usage: "check social media" },
+                    { word: "eyesight", meaning: "thị lực", usage: "damage eyesight" },
+                    { word: "headache", meaning: "đau đầu", usage: "cause headaches" },
+                ],
+                questions: [
+                    { type: "mcq", q: '“Screen time” means ______.', options: ["thời gian học", "thời gian dùng màn hình", "thời gian ngủ", "thời gian ăn"], ans: 1, exp: "Screen time chỉ khoảng thời gian một người sử dụng thiết bị có màn hình." },
+                    { type: "fill", q: "Too much screen time can damage teenagers’ ______ (thị lực).", ans: "eyesight", exp: "Eyesight nghĩa là thị lực. Việc dùng thiết bị điện tử quá nhiều sẽ làm hỏng thị lực." },
+                    { type: "mcq", q: '“Digital devices” means ______.', options: ["books and notebooks", "smartphones and computers", "outdoor games", "school subjects"], ans: 1, exp: "Digital devices là các thiết bị kỹ thuật số như điện thoại, máy tính." },
+                    { type: "order", q: "Sắp xếp câu: teenagers / spend / too much time / on digital devices", words: ["Teenagers", "spend", "too much time", "on digital devices."], ans: "Teenagers spend too much time on digital devices.", exp: "Chủ ngữ (Teenagers) + Động từ (spend) + Tân ngữ (too much time) + Trạng ngữ (on digital devices)." }
+                ]
+            },
+            {
+                id: 2,
+                title: "Collocations",
+                icon: "fa-link",
+                desc: "Cụm từ thường dùng trong bài viết",
+                level: "Thông hiểu",
+                theory: [
+                    { word: "limit screen time", meaning: "giới hạn thời gian màn hình", usage: "Parents should limit screen time." },
+                    { word: "strictly limit", meaning: "giới hạn nghiêm ngặt", usage: "Parents should strictly limit it." },
+                    { word: "damage eyesight", meaning: "làm hại thị lực", usage: "Screens can damage eyesight." },
+                    { word: "cause headaches", meaning: "gây đau đầu", usage: "Looking at screens can cause headaches." },
+                    { word: "lead to sleep problems", meaning: "dẫn đến vấn đề giấc ngủ", usage: "It may lead to sleep problems." },
+                ],
+                questions: [
+                    { type: "mcq", q: "Which collocation is correct?", options: ["make screen time", "limit screen time", "do screen time", "take screen time"], ans: 1, exp: "Chúng ta dùng động từ 'limit' (giới hạn) đi cùng với 'screen time'." },
+                    { type: "fill", q: "Looking at screens for too long can ______ (gây ra) headaches.", ans: "cause", exp: "Cụm từ 'cause headaches' nghĩa là gây ra đau đầu." },
+                    { type: "order", q: "Sắp xếp: can / too much screen time / sleep problems / lead to", words: ["Too much screen time", "can", "lead to", "sleep problems."], ans: "Too much screen time can lead to sleep problems.", exp: "Chủ ngữ + modal verb (can) + verb (lead to) + object." },
+                    { type: "mcq", q: "“protect teenagers’ health” thường dùng để diễn đạt gì?", options: ["lí do nên giới hạn screen time", "ví dụ về giải trí", "câu chào hỏi", "sở thích cá nhân"], ans: 0, exp: "Bảo vệ sức khỏe là một trong những lí do chính để hạn chế thời gian dùng màn hình." }
+                ]
+            },
+            {
+                id: 3,
+                title: "Opinion Structures",
+                icon: "fa-comment-dots",
+                desc: "Cấu trúc nêu quan điểm, đưa lí do",
+                level: "Thông hiểu",
+                theory: [
+                    { word: "I think that + S + V", meaning: "Tôi nghĩ rằng...", usage: "Nêu quan điểm" },
+                    { word: "I firmly believe that + S + V", meaning: "Tôi tin chắc rằng...", usage: "Nêu quan điểm mạnh hơn" },
+                    { word: "In my opinion, S + V", meaning: "Theo ý kiến của tôi,...", usage: "Nêu ý kiến cá nhân" },
+                    { word: "First of all, S + V", meaning: "Đầu tiên là,...", usage: "Đưa lí do thứ nhất" },
+                    { word: "In addition, S + V", meaning: "Thêm vào đó,...", usage: "Thêm lí do" },
+                    { word: "In conclusion, S + V", meaning: "Tóm lại,...", usage: "Kết luận" },
+                ],
+                questions: [
+                    { type: "mcq", q: "Which phrase is used to give an opinion?", options: ["For example", "In my opinion", "As a result", "Such as"], ans: 1, exp: "'In my opinion' dùng để bắt đầu nêu ý kiến cá nhân." },
+                    { type: "fill", q: "I firmly ______ that parents should limit teenagers’ screen time.", ans: "believe", exp: "Cấu trúc: I firmly believe that... (Tôi tin chắc chắn rằng...)" },
+                    { type: "mcq", q: "“First of all, …” dùng để làm gì?", options: ["mở lí do đầu tiên", "kết luận", "đưa ví dụ", "phản đối"], ans: 0, exp: "First of all (Trước hết) được dùng để đưa ra luận điểm/lí do đầu tiên." },
+                    { type: "order", q: "Sắp xếp: believe / I / parents / should / screen time / limit", words: ["I", "believe", "parents", "should", "limit", "screen time."], ans: "I believe parents should limit screen time.", exp: "Cấu trúc nêu ý kiến cơ bản: I believe + mệnh đề (parents should limit...)." }
+                ]
+            },
+            {
+                id: 4,
+                title: "Cause, Effect & Evidence",
+                icon: "fa-project-diagram",
+                desc: "Diễn đạt tác hại, kết quả, minh chứng",
+                level: "Vận dụng",
+                theory: [
+                    { word: "Too much + N + can + V", meaning: "Quá nhiều... có thể...", usage: "Too much screen time can damage eyesight." },
+                    { word: "S + may lead to + N", meaning: "...có thể dẫn đến...", usage: "It may lead to sleep problems." },
+                    { word: "As a result, S + V", meaning: "Kết quả là...", usage: "As a result, teenagers may not finish homework." },
+                    { word: "For example, S + V", meaning: "Ví dụ,...", usage: "For example, they play games for hours." },
+                ],
+                questions: [
+                    { type: "mcq", q: "Which phrase shows a result?", options: ["For example", "As a result", "First of all", "In my opinion"], ans: 1, exp: "'As a result' (Kết quả là) dùng để chỉ hậu quả của một hành động." },
+                    { type: "fill", q: "Too much screen time may lead ______ sleep problems.", ans: "to", exp: "Cụm động từ: lead TO something (dẫn đến điều gì)." },
+                    { type: "mcq", q: "“For example, teenagers may spend hours playing computer games.” là loại câu gì?", options: ["câu chủ đề", "câu minh chứng", "câu kết luận", "câu nêu quan điểm"], ans: 1, exp: "Cụm 'For example' báo hiệu đây là một câu đưa ra bằng chứng, ví dụ cụ thể." },
+                    { type: "order", q: "Sắp xếp: may / teenagers / not / finish / their homework / As a result,", words: ["As a result,", "teenagers", "may not", "finish", "their homework."], ans: "As a result, teenagers may not finish their homework.", exp: "Từ nối (As a result,) đứng đầu câu + S + V + O." }
+                ]
+            },
+            {
+                id: 5,
+                title: "Essay Organisation",
+                icon: "fa-layer-group",
+                desc: "Mở bài, thân bài, kết luận",
+                level: "Vận dụng",
+                theory: [
+                    { word: "Introduction", meaning: "Giới thiệu vấn đề + nêu quan điểm", usage: "Nowadays, many teens... I think parents should..." },
+                    { word: "Body 1", meaning: "Lí do thứ nhất + giải thích/ví dụ", usage: "First of all, too much screen time affects..." },
+                    { word: "Body 2", meaning: "Lí do thứ hai + giải thích/ví dụ", usage: "In addition, it is bad for their health..." },
+                    { word: "Conclusion", meaning: "Khẳng định lại quan điểm", usage: "In conclusion, parents should control..." },
+                ],
+                questions: [
+                    { type: "mcq", q: "Which part states the writer’s opinion initially?", options: ["Introduction", "Example", "Vocabulary list", "Title only"], ans: 0, exp: "Quan điểm người viết cần được nêu rõ ngay trong phần Mở bài (Introduction)." },
+                    { type: "fill", q: "In ______, parents should limit teenagers’ screen time.", ans: "conclusion", exp: "Cụm 'In conclusion' dùng để mở đầu đoạn kết bài." },
+                    { type: "mcq", q: "Câu “In addition, too much screen time is bad for teenagers’ health.” là gì?", options: ["câu chủ đề (topic sentence)", "câu minh chứng", "câu kết luận", "câu hỏi"], ans: 0, exp: "Đây là câu chủ đề của đoạn Body 2, giới thiệu luận điểm tiếp theo (ảnh hưởng sức khỏe)." },
+                    { type: "order", q: "Sắp xếp: many teenagers / Nowadays, / spend / on digital devices / too much time", words: ["Nowadays,", "many teenagers", "spend", "too much time", "on digital devices."], ans: "Nowadays, many teenagers spend too much time on digital devices.", exp: "Câu mở bài hoàn chỉnh dẫn dắt vào vấn đề." }
+                ]
+            },
+            {
+                id: 6,
+                title: "Counter-arguments",
+                icon: "fa-balance-scale",
+                desc: "Ý trái chiều / Mở rộng",
+                level: "Nhận biết - Hiểu",
+                theory: [
+                    { word: "Should limit", meaning: "Nên giới hạn", usage: "Damage health, no time for homework." },
+                    { word: "Shouldn't strictly limit", meaning: "Không nên cấm cản khắt khe", usage: "Learn useful knowledge online, develop skills." },
+                    { word: "Quality > Quantity", meaning: "Chất lượng quan trọng hơn số lượng", usage: "What they watch is more important." },
+                ],
+                questions: [
+                    { type: "mcq", q: "Which idea supports “Parents should limit screen time”?", options: ["It can damage eyesight.", "It helps teenagers learn online.", "Educational videos are useful.", "Screen time quality matters."], ans: 0, exp: "Việc làm hại thị lực là lí do củng cố quan điểm 'Nên giới hạn'." },
+                    { type: "fill", q: "Teenagers can learn useful ______ (kiến thức) through educational videos.", ans: "knowledge", exp: "Useful knowledge: Kiến thức hữu ích." },
+                    { type: "mcq", q: "“Quality of screen time is more important than quantity.” có nghĩa là gì?", options: ["What teenagers do online matters more than how long.", "Teenagers should never use screens.", "Quantity is always better.", "Parents shouldn't care."], ans: 0, exp: "Nội dung học/xem (quality) quan trọng hơn tổng thời gian sử dụng (quantity)." },
+                ]
+            }
+        ];
+
+        // Mixed Review Data Generation
+        const allQuestions = topicsData.flatMap(t => t.questions);
+
+        const paragraphsData = [
+            {
+                id: 1,
+                title: "Đoạn 1: Mở bài (Introduction)",
+                sentences: [
+                    "Nowadays, many teenagers spend too much time on digital devices like smartphones and tablets.",
+                    "While some people think this is normal, others are worried about the negative effects.",
+                    "I firmly believe that parents should strictly limit teenagers' screen time.",
+                    "This will help protect their health and improve their academic performance."
+                ]
+            },
+            {
+                id: 2,
+                title: "Đoạn 2: Ảnh hưởng sức khỏe (Body 1)",
+                sentences: [
+                    "First of all, spending excessive time on screens is bad for teenagers' health.",
+                    "Looking at digital devices for hours can cause severe headaches and damage their eyesight.",
+                    "For example, many teenagers have to wear glasses at a young age or suffer from sleep problems.",
+                    "Therefore, limiting screen time is necessary to protect their physical well-being."
+                ]
+            },
+            {
+                id: 3,
+                title: "Đoạn 3: Ảnh hưởng học tập (Body 2)",
+                sentences: [
+                    "In addition, too much screen time negatively affects teenagers' study.",
+                    "They often spend hours playing computer games or checking social media instead of doing homework.",
+                    "As a result, they may get bad marks and fall behind in class.",
+                    "This shows that strict limits can help them focus better on their education."
+                ]
+            },
+            {
+                id: 4,
+                title: "Đoạn 4: Kết luận (Conclusion)",
+                sentences: [
+                    "In conclusion, parents should definitely set strict limits on teenagers' screen time.",
+                    "This not only prevents health problems but also ensures they spend enough time on studying.",
+                    "Although the internet has some benefits, it requires careful parental control.",
+                    "By doing so, parents can help their children maintain a healthy and balanced lifestyle."
+                ]
+            }
+        ];
+        
+        // --- GOOGLE SHEETS API URL ---
+        // THAY ĐƯỜNG LINK BẠN COPY Ở BƯỚC 1 VÀO ĐÂY:
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz_dxb_T1Kljr356hO_OmZRpau0SknaUlaEdaFP0kR869HBM_MZWLTgKuj_-hp39gyz/exec';
+
+        // --- COMPONENTS ---
+
+        const LoginScreen = ({ onLogin }) => {
+            const [name, setName] = useState('');
+            const [className, setClassName] = useState('');
+            const [school, setSchool] = useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if(name.trim() && className.trim() && school.trim()) {
+                    onLogin({ name, className, school });
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex items-center justify-center p-4 bg-bgMain">
+                    <div className="bg-white p-8 rounded-3xl card-shadow w-full max-w-md border-t-8 border-primary fade-in">
+                        <div className="text-center mb-8">
+                            <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center text-primary font-bold text-3xl mx-auto mb-4">
+                                <i className="fa-solid fa-graduation-cap"></i>
+                            </div>
+                            <h2 className="font-heading text-2xl font-bold text-primary">Đăng Nhập Học Tập</h2>
+                            <p className="text-gray-500 mt-2 text-sm">Vui lòng điền thông tin trước khi bắt đầu ôn tập Unit 2</p>
+                        </div>
+                        
+                        <form onSubmit={handleSubmit} className="space-y-5">
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-1">Họ và Tên</label>
+                                <input required type="text" value={name} onChange={e => setName(e.target.value)} className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-0 outline-none transition" placeholder="VD: Nguyễn Văn A" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-1">Lớp</label>
+                                <input required type="text" value={className} onChange={e => setClassName(e.target.value)} className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-0 outline-none transition" placeholder="VD: 11A1" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-1">Trường</label>
+                                <input required type="text" value={school} onChange={e => setSchool(e.target.value)} className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-0 outline-none transition" placeholder="VD: THPT Chuyên" />
+                            </div>
+                            <button type="submit" className="w-full bg-primary hover:bg-green-800 text-white font-bold py-3 rounded-xl btn-press transition shadow-lg mt-4 text-lg">
+                                Vào Học Ngay <i className="fa-solid fa-arrow-right ml-2"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        const Header = ({ setView, userInfo }) => (
+            <header className="bg-primary text-white py-4 px-6 shadow-md sticky top-0 z-50 flex justify-between items-center">
+                <div className="flex items-center gap-3 cursor-pointer btn-press" onClick={() => setView('home')}>
+                    <div className="w-10 h-10 bg-secondary rounded-full flex items-center justify-center text-primary font-bold text-xl">
+                        <i className="fa-solid fa-pen-nib"></i>
+                    </div>
+                    <h1 className="font-heading font-bold text-xl hidden sm:block">ScreenTime Essay</h1>
+                </div>
+                <div className="flex items-center gap-4">
+                    {userInfo && (
+                        <div className="hidden md:flex items-center gap-2 bg-green-800 px-3 py-1 rounded-full text-sm">
+                            <i className="fa-solid fa-user-graduate text-secondary"></i>
+                            <span className="font-semibold">{userInfo.name} - {userInfo.className}</span>
+                        </div>
+                    )}
+                    <nav className="flex gap-2 sm:gap-4">
+                        <button onClick={() => setView('home')} className="hover:text-secondary font-semibold px-2 py-1 transition"><i className="fa-solid fa-house mr-1"></i> Trang chủ</button>
+                        <button onClick={() => setView('paragraphSort')} className="bg-accent hover:bg-pink-700 text-white px-4 py-2 rounded-full font-bold transition btn-press shadow-md text-sm sm:text-base">
+                            <i className="fa-solid fa-layer-group mr-1"></i> Sắp xếp câu
+                        </button>
+                    </nav>
+                </div>
+            </header>
+        );
+
+        const ButtonGroup = ({ setView, setTopic }) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-8">
+                <button onClick={() => { setTopic(0); setView('topic'); }} className="flex flex-col items-center p-4 bg-primary text-white rounded-2xl shadow-lg btn-press hover:bg-green-800 transition">
+                    <i className="fa-solid fa-rocket text-3xl mb-2 text-secondary"></i>
+                    <span className="font-bold text-lg">Bắt đầu học ngay</span>
+                    <span className="text-xs text-green-200 text-center mt-1">Học lần lượt các chủ đề</span>
+                </button>
+                <button onClick={() => setView('home')} className="flex flex-col items-center p-4 bg-white border-2 border-primary text-primary rounded-2xl shadow-lg btn-press hover:bg-green-50 transition" onClick={() => document.getElementById('topics-section').scrollIntoView({behavior: 'smooth'})}>
+                    <i className="fa-solid fa-book-open text-3xl mb-2 text-primary"></i>
+                    <span className="font-bold text-lg">Ôn theo chủ đề</span>
+                    <span className="text-xs text-gray-500 text-center mt-1">Chọn kỹ năng cần ôn</span>
+                </button>
+                <button onClick={() => setView('mixed')} className="flex flex-col items-center p-4 bg-secondary text-primary rounded-2xl shadow-lg btn-press hover:bg-yellow-500 transition">
+                    <i className="fa-solid fa-shuffle text-3xl mb-2"></i>
+                    <span className="font-bold text-lg">Làm bài tổng hợp</span>
+                    <span className="text-xs text-yellow-900 text-center mt-1">Mixed review ngẫu nhiên</span>
+                </button>
+                <button onClick={() => setView('paragraphSort')} className="flex flex-col items-center p-4 bg-accent text-white rounded-2xl shadow-lg btn-press hover:bg-pink-700 transition">
+                    <i className="fa-solid fa-align-left text-3xl mb-2 text-pink-200"></i>
+                    <span className="font-bold text-lg">Sắp xếp đoạn văn</span>
+                    <span className="text-xs text-pink-200 text-center mt-1">4 đoạn văn chuẩn</span>
+                </button>
+            </div>
+        );
+
+        const TopicCard = ({ topic, index, onSelect }) => (
+            <div className="bg-white rounded-2xl p-5 card-shadow cursor-pointer btn-press border border-gray-100 hover:border-primary transition group" onClick={() => onSelect(index)}>
+                <div className="flex items-start gap-4">
+                    <div className="w-14 h-14 bg-green-100 text-primary rounded-xl flex items-center justify-center text-2xl group-hover:bg-primary group-hover:text-white transition">
+                        <i className={`fa-solid ${topic.icon}`}></i>
+                    </div>
+                    <div>
+                        <div className="text-xs font-bold text-accent mb-1 uppercase tracking-wider">{topic.level}</div>
+                        <h3 className="font-heading font-bold text-xl text-textMain mb-1">{index + 1}. {topic.title}</h3>
+                        <p className="text-sm text-gray-600 line-clamp-2">{topic.desc}</p>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const Hero = () => (
+            <div className="text-center py-10 px-4">
+                <span className="inline-block py-1 px-3 bg-yellow-200 text-yellow-800 rounded-full font-bold text-sm mb-4">Lớp 11 - Unit 2</span>
+                <h1 className="font-heading text-3xl md:text-5xl font-extrabold text-primary mb-4 leading-tight">
+                    Before Writing: <span className="text-accent">Opinion Essay</span>
+                </h1>
+                <p className="text-lg text-gray-700 max-w-2xl mx-auto font-medium">
+                    Ôn tập từ vựng, collocations, cấu trúc nêu quan điểm, cách đưa lí do – minh chứng – kết luận để viết bài luận về chủ đề: <br/>
+                    <strong className="text-primary mt-2 inline-block text-xl">"Should parents strictly limit teenagers’ screen time?"</strong>
+                </p>
+            </div>
+        );
+
+        const TheoryBox = ({ title, data, onNext }) => (
+            <div className="bg-white rounded-2xl p-6 md:p-8 card-shadow max-w-4xl mx-auto fade-in border-t-8 border-primary">
+                <div className="flex items-center gap-3 mb-6">
+                    <i className="fa-solid fa-lightbulb text-3xl text-secondary"></i>
+                    <h2 className="font-heading text-2xl font-bold text-primary">Lý thuyết cần nhớ: {title}</h2>
+                </div>
+                
+                <div className="overflow-x-auto rounded-xl border border-gray-200">
+                    <table className="w-full text-left border-collapse">
+                        <thead>
+                            <tr className="bg-green-50 text-primary">
+                                <th className="p-4 font-bold border-b">Từ / Cấu trúc</th>
+                                <th className="p-4 font-bold border-b">Nghĩa tiếng Việt</th>
+                                <th className="p-4 font-bold border-b">Ví dụ / Cách dùng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {data.map((row, i) => (
+                                <tr key={i} className="border-b hover:bg-gray-50 transition">
+                                    <td className="p-4 font-semibold text-textMain">{row.word}</td>
+                                    <td className="p-4 text-accent font-medium">{row.meaning}</td>
+                                    <td className="p-4 text-gray-600 italic">{row.usage}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div className="mt-8 flex justify-end">
+                    <button onClick={onNext} className="bg-primary hover:bg-green-800 text-white font-bold py-3 px-8 rounded-xl flex items-center gap-2 btn-press transition shadow-lg text-lg">
+                        Đã hiểu, làm bài tập ngay <i className="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        );
+
+        // --- QUESTION COMPONENTS ---
+        const MCQ = ({ q, onAnswer, disabled }) => (
+            <div className="flex flex-col gap-3 mt-6">
+                {q.options.map((opt, idx) => (
+                    <button 
+                        key={idx} 
+                        onClick={() => onAnswer(idx)}
+                        disabled={disabled}
+                        className="text-left w-full p-4 rounded-xl border-2 border-gray-200 hover:border-primary hover:bg-green-50 font-medium text-lg transition btn-press disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <span className="inline-block w-8 h-8 bg-gray-100 rounded-full text-center leading-8 mr-3 font-bold text-gray-600">{String.fromCharCode(65 + idx)}</span>
+                        {opt}
+                    </button>
+                ))}
+            </div>
+        );
+
+        const FillBlank = ({ q, onAnswer, disabled }) => {
+            const [val, setVal] = useState('');
+            const handleSubmit = () => {
+                if(val.trim()) onAnswer(val.trim().toLowerCase());
+            };
+            return (
+                <div className="mt-6 flex flex-col items-center">
+                    <p className="text-xl mb-4 font-medium text-center leading-relaxed">
+                        {q.q.split('______').map((part, i, arr) => (
+                            <React.Fragment key={i}>
+                                {part}
+                                {i < arr.length - 1 && (
+                                    <input 
+                                        type="text" 
+                                        disabled={disabled}
+                                        className="inline-block w-40 border-b-2 border-primary bg-transparent text-center font-bold text-accent focus:outline-none focus:bg-green-50 mx-2 text-xl" 
+                                        value={val} 
+                                        onChange={e => setVal(e.target.value)}
+                                        onKeyDown={e => e.key === 'Enter' && handleSubmit()}
+                                        autoFocus
+                                    />
+                                )}
+                            </React.Fragment>
+                        ))}
+                    </p>
+                    {!disabled && (
+                        <button onClick={handleSubmit} className="mt-4 bg-primary text-white px-6 py-2 rounded-lg font-bold btn-press">Kiểm tra</button>
+                    )}
+                </div>
+            );
+        };
+
+        const WordOrder = ({ q, onAnswer, disabled }) => {
+            const [available, setAvailable] = useState([...q.words].sort(() => Math.random() - 0.5));
+            const [selected, setSelected] = useState([]);
+
+            const selectWord = (word) => {
+                if(disabled) return;
+                setAvailable(available.filter(w => w !== word));
+                setSelected([...selected, word]);
+            };
+
+            const deselectWord = (word) => {
+                if(disabled) return;
+                setSelected(selected.filter(w => w !== word));
+                setAvailable([...available, word]);
+            };
+
+            const handleSubmit = () => {
+                onAnswer(selected.join(' '));
+            };
+
+            return (
+                <div className="mt-6">
+                    <div className="min-h-[60px] p-4 bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl mb-6 flex flex-wrap gap-2 items-center justify-center">
+                        {selected.length === 0 && <span className="text-gray-400 italic">Nhấn vào từ bên dưới để ghép câu...</span>}
+                        {selected.map((w, i) => (
+                            <button key={i} onClick={() => deselectWord(w)} disabled={disabled} className="bg-primary text-white px-4 py-2 rounded-lg font-semibold shadow btn-press animate-pop">{w}</button>
+                        ))}
+                    </div>
+                    <div className="flex flex-wrap gap-3 justify-center">
+                        {available.map((w, i) => (
+                            <button key={i} onClick={() => selectWord(w)} disabled={disabled} className="bg-white border-2 border-gray-200 text-gray-700 px-4 py-2 rounded-lg font-semibold shadow-sm hover:border-primary btn-press">{w}</button>
+                        ))}
+                    </div>
+                    {!disabled && selected.length === q.words.length && (
+                        <div className="text-center mt-6">
+                             <button onClick={handleSubmit} className="bg-secondary text-primary px-8 py-2 rounded-xl font-bold btn-press text-lg">Chốt đáp án</button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const PracticeSession = ({ questions, title, onComplete, mode, saveResult }) => {
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [score, setScore] = useState(0);
+            const [feedback, setFeedback] = useState(null); 
+            const [isFinished, setIsFinished] = useState(false);
+            const [typeStats, setTypeStats] = useState({ mcq: {c:0, t:0}, fill: {c:0, t:0}, order: {c:0, t:0} });
+
+            const currentQ = questions[currentIndex];
+
+            const handleAnswer = (userAns) => {
+                let isCorrect = false;
+                if (currentQ.type === 'mcq') {
+                    isCorrect = userAns === currentQ.ans;
+                } else if (currentQ.type === 'fill') {
+                    isCorrect = userAns === currentQ.ans.toLowerCase();
+                } else if (currentQ.type === 'order') {
+                    isCorrect = userAns === currentQ.ans;
+                }
+
+                if (isCorrect) setScore(s => s + 1);
+                
+                // Cập nhật điểm thống kê chi tiết cho từng dạng bài
+                setTypeStats(prev => ({
+                    ...prev,
+                    [currentQ.type]: {
+                        c: prev[currentQ.type].c + (isCorrect ? 1 : 0),
+                        t: prev[currentQ.type].t + 1
+                    }
+                }));
+                
+                setFeedback({
+                    isCorrect,
+                    exp: currentQ.exp,
+                    correctString: currentQ.type === 'mcq' ? currentQ.options[currentQ.ans] : currentQ.ans
+                });
+            };
+
+            const nextQuestion = () => {
+                setFeedback(null);
+                if (currentIndex < questions.length - 1) {
+                    setCurrentIndex(idx => idx + 1);
+                } else {
+                    // Đã xong câu cuối cùng, lưu kết quả kèm chi tiết
+                    saveResult(title, `${score}/${questions.length}`, typeStats);
+                    setIsFinished(true);
+                }
+            };
+
+            if (isFinished) {
+                return (
+                    <div className="bg-white rounded-3xl p-8 card-shadow max-w-2xl mx-auto text-center fade-in border-t-8 border-secondary">
+                        <i className="fa-solid fa-trophy text-6xl text-secondary mb-4"></i>
+                        <h2 className="font-heading text-3xl font-bold text-primary mb-2">Hoàn thành!</h2>
+                        <p className="text-xl text-gray-600 mb-6">Bạn đã đúng {score} / {questions.length} câu.</p>
+                        
+                        <div className="w-full bg-gray-200 rounded-full h-4 mb-8">
+                            <div className="bg-green-500 h-4 rounded-full" style={{ width: `${(score/questions.length)*100}%` }}></div>
+                        </div>
+
+                        <div className="flex gap-4 justify-center">
+                            <button onClick={onComplete} className="bg-primary hover:bg-green-800 text-white font-bold py-3 px-6 rounded-xl btn-press">
+                                {mode === 'topic' ? "Về danh sách bài" : "Quay lại trang chủ"}
+                            </button>
+                            <button onClick={() => window.scrollTo(0,0)} className="bg-accent hover:bg-pink-700 text-white font-bold py-3 px-6 rounded-xl btn-press">
+                                Làm bài khác
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="max-w-3xl mx-auto fade-in">
+                    {/* Progress */}
+                    <div className="flex justify-between items-center mb-4 text-sm font-bold text-gray-500 uppercase">
+                        <span>{title}</span>
+                        <span>Question {currentIndex + 1} / {questions.length}</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2.5 mb-8">
+                        <div className="bg-primary h-2.5 rounded-full transition-all duration-500" style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }}></div>
+                    </div>
+
+                    {/* Question Card */}
+                    <div className="bg-white rounded-3xl p-6 md:p-10 card-shadow border border-gray-100">
+                        <span className="inline-block px-3 py-1 bg-green-100 text-primary rounded-md text-xs font-bold uppercase mb-4">
+                            {currentQ.type === 'mcq' ? 'Chọn đáp án đúng' : currentQ.type === 'fill' ? 'Điền vào chỗ trống' : 'Sắp xếp câu'}
+                        </span>
+                        
+                        <h3 className="text-2xl font-heading font-bold text-textMain">{currentQ.q.replace('______', '...')}</h3>
+                        
+                        {currentQ.type === 'mcq' && <MCQ q={currentQ} onAnswer={handleAnswer} disabled={feedback !== null} />}
+                        {currentQ.type === 'fill' && <FillBlank q={currentQ} onAnswer={handleAnswer} disabled={feedback !== null} />}
+                        {currentQ.type === 'order' && <WordOrder q={currentQ} onAnswer={handleAnswer} disabled={feedback !== null} />}
+
+                        {/* Feedback */}
+                        {feedback && (
+                            <div className={`mt-8 p-5 rounded-2xl border-2 ${feedback.isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'} fade-in`}>
+                                <div className="flex items-start gap-3">
+                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white shrink-0 mt-1 ${feedback.isCorrect ? 'bg-green-500' : 'bg-red-500'}`}>
+                                        <i className={`fa-solid ${feedback.isCorrect ? 'fa-check' : 'fa-xmark'}`}></i>
+                                    </div>
+                                    <div>
+                                        <h4 className={`text-lg font-bold ${feedback.isCorrect ? 'text-green-700' : 'text-red-700'}`}>
+                                            {feedback.isCorrect ? 'Tuyệt vời! Đáp án chính xác.' : 'Chưa chính xác, thử lại sau nhé!'}
+                                        </h4>
+                                        {!feedback.isCorrect && (
+                                            <p className="text-gray-700 mt-1 font-medium">Đáp án đúng là: <span className="font-bold text-primary">{feedback.correctString}</span></p>
+                                        )}
+                                        <p className="text-gray-600 mt-2 bg-white p-3 rounded-xl border border-gray-100 shadow-sm"><i className="fa-solid fa-circle-info text-blue-500 mr-2"></i>{feedback.exp}</p>
+                                    </div>
+                                </div>
+                                <div className="mt-4 flex justify-end">
+                                    <button onClick={nextQuestion} className="bg-gray-800 text-white px-6 py-2 rounded-xl font-bold btn-press">
+                                        Tiếp tục <i className="fa-solid fa-arrow-right ml-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const ParagraphSort = ({ setView, saveResult }) => {
+            const [currentParaIndex, setCurrentParaIndex] = useState(0);
+            const [sentences, setSentences] = useState([]);
+            const [isCorrect, setIsCorrect] = useState(null);
+
+            const currentPara = paragraphsData[currentParaIndex];
+
+            useEffect(() => {
+                let shuffled;
+                do {
+                    shuffled = [...currentPara.sentences].map((text, id) => ({ id, text })).sort(() => Math.random() - 0.5);
+                } while (shuffled.every((s, i) => s.id === i) && currentPara.sentences.length > 1);
+                setSentences(shuffled);
+                setIsCorrect(null);
+            }, [currentParaIndex]);
+
+            const moveUp = (index) => {
+                if (index === 0) return;
+                const newOrder = [...sentences];
+                [newOrder[index - 1], newOrder[index]] = [newOrder[index], newOrder[index - 1]];
+                setSentences(newOrder);
+                setIsCorrect(null);
+            };
+
+            const moveDown = (index) => {
+                if (index === sentences.length - 1) return;
+                const newOrder = [...sentences];
+                [newOrder[index], newOrder[index + 1]] = [newOrder[index + 1], newOrder[index]];
+                setSentences(newOrder);
+                setIsCorrect(null);
+            };
+
+            const checkAnswer = () => {
+                const correct = sentences.every((s, i) => s.id === i);
+                setIsCorrect(correct);
+            };
+
+            const nextPara = () => {
+                if (currentParaIndex < paragraphsData.length - 1) {
+                    setCurrentParaIndex(prev => prev + 1);
+                } else {
+                    // Xong cả 4 đoạn văn, gửi kết quả chi tiết
+                    saveResult("Bài tập: Sắp xếp đoạn văn", "Hoàn thành 4/4 đoạn", { para: { c: 4, t: 4 } });
+                    setView('home');
+                }
+            };
+
+            return (
+                <div className="max-w-4xl mx-auto fade-in">
+                    <div className="flex justify-between items-center mb-4 text-sm font-bold text-gray-500 uppercase">
+                        <span>Sắp xếp đoạn văn</span>
+                        <span>Đoạn {currentParaIndex + 1} / {paragraphsData.length}</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2.5 mb-8">
+                        <div className="bg-primary h-2.5 rounded-full transition-all duration-500" style={{ width: `${((currentParaIndex + 1) / paragraphsData.length) * 100}%` }}></div>
+                    </div>
+
+                    <div className="bg-white rounded-3xl p-6 md:p-8 card-shadow border-t-8 border-accent">
+                        <h2 className="font-heading text-2xl font-bold text-primary mb-2">
+                            <i className="fa-solid fa-list-ol mr-2"></i> {currentPara.title}
+                        </h2>
+                        <p className="text-gray-600 mb-6 italic">Hãy dùng nút Lên/Xuống để sắp xếp các câu sau thành một đoạn văn hoàn chỉnh (Câu chủ đề → Giải thích/Minh chứng → Kết luận).</p>
+
+                        <div className="flex flex-col gap-3">
+                            {sentences.map((sentence, index) => (
+                                <div key={sentence.id} className="flex items-center gap-3 bg-gray-50 border-2 border-gray-200 rounded-xl p-3 hover:border-primary transition">
+                                    <div className="flex flex-col gap-1">
+                                        <button onClick={() => moveUp(index)} disabled={index === 0} className="w-8 h-8 rounded-lg bg-gray-200 text-gray-600 hover:bg-primary hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-400 transition flex items-center justify-center btn-press">
+                                            <i className="fa-solid fa-chevron-up"></i>
+                                        </button>
+                                        <button onClick={() => moveDown(index)} disabled={index === sentences.length - 1} className="w-8 h-8 rounded-lg bg-gray-200 text-gray-600 hover:bg-primary hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-400 transition flex items-center justify-center btn-press">
+                                            <i className="fa-solid fa-chevron-down"></i>
+                                        </button>
+                                    </div>
+                                    <div className="flex-1 text-lg font-medium text-gray-800">
+                                        {sentence.text}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {isCorrect !== null && (
+                            <div className={`mt-6 p-4 rounded-xl border-2 flex items-center gap-3 fade-in ${isCorrect ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+                                <i className={`fa-solid text-2xl ${isCorrect ? 'fa-circle-check' : 'fa-circle-xmark'}`}></i>
+                                <span className="font-bold text-lg">
+                                    {isCorrect ? 'Tuyệt vời! Đoạn văn đã hợp lý.' : 'Chưa đúng thứ tự logic. Bạn hãy thử lại nhé!'}
+                                </span>
+                            </div>
+                        )}
+
+                        <div className="mt-8 flex justify-between items-center">
+                            <button onClick={() => setView('home')} className="text-gray-500 font-bold hover:text-primary transition btn-press">
+                                <i className="fa-solid fa-arrow-left mr-1"></i> Trở về
+                            </button>
+                            <div className="flex gap-3">
+                                {(!isCorrect) && (
+                                    <button onClick={checkAnswer} className="bg-secondary text-primary px-6 py-3 rounded-xl font-bold btn-press shadow-md hover:bg-yellow-500 transition">
+                                        <i className="fa-solid fa-check mr-2"></i> Kiểm tra
+                                    </button>
+                                )}
+                                {isCorrect && (
+                                    <button onClick={nextPara} className="bg-primary text-white px-6 py-3 rounded-xl font-bold btn-press shadow-md hover:bg-green-800 transition">
+                                        {currentParaIndex < paragraphsData.length - 1 ? 'Chuyển đoạn tiếp theo' : 'Hoàn thành bài tập'} <i className="fa-solid fa-arrow-right ml-2"></i>
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- MAIN APP ---
+        const App = () => {
+            const [userInfo, setUserInfo] = useState(null);
+            const [view, setView] = useState('login'); // login, home, topic, mixed, paragraphSort
+            const [activeTopicIndex, setActiveTopicIndex] = useState(null);
+            const [step, setStep] = useState('theory'); 
+
+            // Hàm gửi dữ liệu lên Google Sheet
+            const submitToGoogleSheet = (activityName, scoreInfo, details = {}) => {
+                if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === 'YOUR_WEB_APP_URL') {
+                    console.log("Chưa thiết lập URL Google Sheet. Dữ liệu tạm thời:", { userInfo, activityName, scoreInfo, details });
+                    return;
+                }
+
+                // Xử lý chuỗi kết quả cho từng dạng bài (VD: "2/3")
+                const mcqStr = details.mcq && details.mcq.t > 0 ? `${details.mcq.c}/${details.mcq.t}` : '-';
+                const fillStr = details.fill && details.fill.t > 0 ? `${details.fill.c}/${details.fill.t}` : '-';
+                const orderStr = details.order && details.order.t > 0 ? `${details.order.c}/${details.order.t}` : '-';
+                const paraStr = details.para && details.para.t > 0 ? `${details.para.c}/${details.para.t}` : '-';
+
+                const data = {
+                    name: userInfo.name,
+                    className: userInfo.className,
+                    school: userInfo.school,
+                    activity: activityName,
+                    score: scoreInfo,
+                    mcqStr: mcqStr,
+                    fillStr: fillStr,
+                    orderStr: orderStr,
+                    paraStr: paraStr,
+                    timestamp: new Date().toLocaleString('vi-VN')
+                };
+
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', 
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(data)
+                }).catch(err => console.error("Lỗi gửi dữ liệu:", err));
+            };
+
+            // Mixed review questions generator
+            const mixedQuestions = useMemo(() => {
+                const shuffled = [...allQuestions].sort(() => 0.5 - Math.random());
+                return shuffled.slice(0, 10); 
+            }, [view]);
+
+            const handleLogin = (info) => {
+                setUserInfo(info);
+                setView('home');
+            };
+
+            const startTopic = (index) => {
+                setActiveTopicIndex(index);
+                setStep('theory');
+                setView('topic');
+                window.scrollTo(0,0);
+            };
+
+            if (view === 'login') {
+                return <LoginScreen onLogin={handleLogin} />;
+            }
+
+            const renderContent = () => {
+                switch(view) {
+                    case 'home':
+                        return (
+                            <div className="max-w-6xl mx-auto fade-in pb-20 px-4">
+                                <Hero />
+                                <ButtonGroup setView={setView} setTopic={startTopic} />
+                                
+                                <div id="topics-section" className="mt-16">
+                                    <h2 className="text-2xl font-heading font-bold text-primary mb-6 border-l-4 border-secondary pl-3">Chọn chủ đề ôn tập</h2>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                        {topicsData.map((topic, i) => (
+                                            <TopicCard key={topic.id} topic={topic} index={i} onSelect={startTopic} />
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    case 'topic':
+                        const currentTopic = topicsData[activeTopicIndex];
+                        return (
+                            <div className="max-w-5xl mx-auto px-4 py-8">
+                                <button onClick={() => setView('home')} className="mb-6 text-primary font-bold hover:text-green-800 transition"><i className="fa-solid fa-arrow-left mr-2"></i>Quay lại trang chủ</button>
+                                
+                                {step === 'theory' ? (
+                                    <TheoryBox title={currentTopic.title} data={currentTopic.theory} onNext={() => {setStep('practice'); window.scrollTo(0,0);}} />
+                                ) : (
+                                    <PracticeSession 
+                                        questions={currentTopic.questions} 
+                                        title={`Topic ${activeTopicIndex + 1}: ${currentTopic.title}`}
+                                        onComplete={() => setView('home')}
+                                        mode="topic"
+                                        saveResult={submitToGoogleSheet}
+                                    />
+                                )}
+                            </div>
+                        );
+                    case 'mixed':
+                        return (
+                            <div className="max-w-5xl mx-auto px-4 py-8">
+                                <button onClick={() => setView('home')} className="mb-6 text-primary font-bold hover:text-green-800 transition"><i className="fa-solid fa-arrow-left mr-2"></i>Quay lại trang chủ</button>
+                                <PracticeSession 
+                                    questions={mixedQuestions} 
+                                    title="Mixed Review - Bài Tập Tổng Hợp"
+                                    onComplete={() => setView('home')}
+                                    mode="mixed"
+                                    saveResult={submitToGoogleSheet}
+                                />
+                            </div>
+                        );
+                    case 'paragraphSort':
+                        return (
+                            <div className="max-w-6xl mx-auto px-4 py-8">
+                                <ParagraphSort setView={setView} saveResult={submitToGoogleSheet} />
+                            </div>
+                        );
+                    default:
+                        return <div />;
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col font-sans">
+                    <Header setView={setView} userInfo={userInfo} />
+                    <main className="flex-1 w-full mt-6">
+                        {renderContent()}
+                    </main>
+                    <footer className="bg-primary text-green-100 text-center py-6 mt-auto">
+                        <p className="font-medium">ScreenTime Essay Builder &copy; Unit 2 - 11th Grade</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
